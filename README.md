@@ -46,3 +46,37 @@ bash scripts/smoke_test.sh 18000
 ## Откат
 # Задача (Job) в Jenkins, использующая файл Jenkinsfile.rollback.
 # Принимает строковый параметр ROLLBACK_VERSION (например, 1.0.0) для быстрого отката к предыдущей стабильной версии приложения.
+
+## Демонстрационные сценарии
+
+### Сценарий А: Первый релиз
+todo-api-release → Build with Parameters → DEPLOY=true → Proceed на Approval
+Результат: v1.0.0 в production, тег v1.0.0 в Git
+
+### Сценарий Б: Minor-релиз
+Добавить фичу (feat: add stats) → запустить релиз
+Результат: версия выросла до 1.1.0, endpoint /stats работает
+
+### Сценарий В: Блокировка Quality Gate
+Добавить непокрытый код → запустить релиз
+Результат: FAILURE на Test & Coverage Gate (coverage 75% < 80%)
+
+### Сценарий Г: Rollback
+todo-api-rollback → ROLLBACK_VERSION=1.1.0
+Результат: версия откатилась к 1.1.0
+
+### Сценарий Д: Сломанный тест
+Ветка broken-tests → запустить релиз
+Результат: FAILURE на Test & Coverage Gate
+
+### Сценарий Е: Неверная ветка
+GIT_BRANCH=does-not-exist → запустить релиз
+Результат: FAILURE на Checkout
+
+### Сценарий Ж: Защита параметров
+RUN_TESTS=false, DEPLOY=true → запустить релиз
+Результат: FAILURE на Validate
+
+### Сценарий З: Идемпотентность
+Повторный запуск без новых коммитов
+Результат: SUCCESS, ansible changed=0 (контейнер не пересоздан)

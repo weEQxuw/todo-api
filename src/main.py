@@ -57,3 +57,12 @@ def delete_todo(todo_id: int):
     if not database.delete_todo(todo_id):
         raise HTTPException(status_code=404, detail="Todo not found")
     return {"message": "Deleted"}
+
+
+@app.get("/stats")
+def stats():
+    """Возвращает статистику по задачам."""
+    todos = database.list_todos()
+    total = len(todos)
+    completed = sum(1 for t in todos if t["completed"])
+    return {"total": total, "completed": completed, "active": total - completed}

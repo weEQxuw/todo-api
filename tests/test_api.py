@@ -91,3 +91,15 @@ def test_delete_todo():
 def test_delete_todo_not_found():
     response = client.delete("/todos/9999")
     assert response.status_code == 404
+
+
+def test_stats():
+    """Тест endpoint /stats."""
+    client.post("/todos", json={"title": "Test task"})
+    response = client.get("/stats")
+    assert response.status_code == 200
+    data = response.json()
+    assert "total" in data
+    assert "completed" in data
+    assert "active" in data
+    assert data["total"] >= 1

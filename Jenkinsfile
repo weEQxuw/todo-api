@@ -57,9 +57,8 @@ pipeline {
         stage('Lint & Security') {
             steps {
                 sh '''
-                    pip install --break-system-packages -q flake8 bandit
-                    flake8 src tests --max-line-length=120
-                    bandit -r src -f txt -o bandit-report.txt || true
+                    python3 -m flake8 src tests --max-line-length=120
+                    python3 -m bandit -r src -f txt -o bandit-report.txt || true
                     if grep -q "Severity: High" bandit-report.txt; then
                         echo "BLOCKED: high severity security issue"
                         cat bandit-report.txt

@@ -1,0 +1,40 @@
+---
+- name: Deploy todo-api container
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    image_name: "todo-api"
+    container_name: "todo-api"
+    app_port: "{{ APP_PORT | default('18000') }}"
+
+  tasks:
+    - name: Ensure data volume exists
+      community.docker.docker_volume:
+        name: todo-data
+        state: present
+
+    - name: Ensure container is running with the requested image
+      community.docker.docker_container:
+        name: "{{ container_name }}"
+        image: "{{ image_name }}:{{ image_tag }}"
+        state: started
+        restart_policy: unless-stopped
+        env:
+          APP_VERSION: "{{ image_tag }}"
+          DB_PATH: /data/todos.db
+        ports:
+          - "127.0.0.1:{{ app_port }}:8000"
+        volumes:
+          - "todo-data:/data"
+
+    - name: Wait for application to be ready
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ app_port }}/health"
+        return_content: true
+        status_code: 200
+      register: health_check
+      until: health_check.status == 200 and health_check.json.status == "ok"
+      retries: 10
+      delay: 2

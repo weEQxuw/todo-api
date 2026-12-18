@@ -1,0 +1,14 @@
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.coverage
+coverage.xml
+htmlcov
+*.db
+bandit-report.txt
+build-info.txt
+tests
+scripts
+ansible

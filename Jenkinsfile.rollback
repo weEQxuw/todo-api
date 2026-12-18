@@ -1,0 +1,60 @@
+pipeline {
+    agent any
+
+    parameters {
+        string(name: 'ROLLBACK_VERSION', defaultValue: '', description: 'Version to rollback to, e.g. 1.0.0')
+        string(name: 'APP_PORT', defaultValue: '18000')
+    }
+
+    stages {
+        stage('Validate') {
+            steps {
+                script {
+                    if (!params.ROLLBACK_VERSION?.trim()) {
+                        error 'ROLLBACK_VERSION is required'
+                    }
+                    def port = params.APP_PORT as int
+                    if (port < 1024 || port > 65535) {
+                        error "APP_PORT must be in 1024-65535, got ${port}"
+                    }
+                }
+            }
+        }
+
+        stage('Check Image') {
+            steps {
+                sh '''
+                    docker image inspect todo-api:${ROLLBACK_VERSION} >/dev/null 2>&1 || {
+                        echo "Image todo-api:${ROLLBACK_VERSION} not found. Available:"
+                        docker images todo-api
+                        exit 1
+                    }
+                '''
+            }
+        }
+
+        stage('Rollback Deploy') {
+            steps {
+                sh '''
+                    pip install --break-system-packages -q ansible docker
+                    ansible-playbook ansible/deploy.yml \
+                        --extra-vars "image_tag=${ROLLBACK_VERSION} APP_PORT=${APP_PORT}"
+                '''
+            }
+        }
+
+        stage('Verify') {
+            steps {
+                sh '''
+                    curl --fail http://127.0.0.1:${APP_PORT}/health
+                    bash scripts/smoke_test.sh ${APP_PORT}
+                '''
+            }
+        }
+    }
+
+    post {
+        success { echo "ROLLBACK OK: todo-api:${params.ROLLBACK_VERSION} is running" }
+        failure { echo 'ROLLBACK FAILED' }
+    }
+}

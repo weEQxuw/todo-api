@@ -67,8 +67,6 @@ def stats():
     completed = sum(1 for t in todos if t["completed"])
     return {"total": total, "completed": completed, "active": total - completed}
 
-cat >> src/main.py << 'EOF'
-
 
 def experimental_report_a(todos):
     lines = []

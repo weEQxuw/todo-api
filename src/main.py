@@ -100,3 +100,52 @@ def experimental_report_d(todos):
     for value in out:
         total += value
     return total
+
+
+def experimental_report_e(todos):
+    """Ещё одна непокрытая функция для снижения coverage."""
+    summary = []
+    for todo in todos:
+        if todo["completed"]:
+            summary.append(f"[DONE] {todo['title']}")
+        else:
+            summary.append(f"[TODO] {todo['title']}")
+    return "\n".join(summary)
+
+
+def experimental_report_f(todos):
+    """И ещё одна."""
+    by_length = {}
+    for todo in todos:
+        length = len(todo["title"])
+        if length not in by_length:
+            by_length[length] = []
+        by_length[length].append(todo["title"])
+    return by_length
+
+
+def experimental_report_g(todos):
+    """И ещё."""
+    keywords = {}
+    for todo in todos:
+        for word in todo["title"].lower().split():
+            if word not in keywords:
+                keywords[word] = 0
+            keywords[word] += 1
+    return keywords
+
+
+def experimental_report_h(todos):
+    """Финальная непокрытая функция."""
+    stats = {"total": 0, "completed": 0, "active": 0, "avg_title_length": 0}
+    total_length = 0
+    for todo in todos:
+        stats["total"] += 1
+        if todo["completed"]:
+            stats["completed"] += 1
+        else:
+            stats["active"] += 1
+        total_length += len(todo["title"])
+    if stats["total"] > 0:
+        stats["avg_title_length"] = total_length / stats["total"]
+    return stats

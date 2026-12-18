@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    environment {
+        PATH = "${env.PATH}:${env.HOME}/.local/bin"
+    }
+
     parameters {
         string(name: 'REPO_URL', defaultValue: 'https://github.com/weEQxuw/todo-api')
         string(name: 'GIT_BRANCH', defaultValue: 'master')

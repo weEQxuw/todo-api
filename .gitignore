@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+conerage.xml
+htmlcov/
+*.db
+bandit-report.txt
+build-info.txt
+.venv/

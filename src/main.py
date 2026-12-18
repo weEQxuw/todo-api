@@ -66,3 +66,39 @@ def stats():
     total = len(todos)
     completed = sum(1 for t in todos if t["completed"])
     return {"total": total, "completed": completed, "active": total - completed}
+
+cat >> src/main.py << 'EOF'
+
+
+def experimental_report_a(todos):
+    lines = []
+    for todo in todos:
+        status = "done" if todo["completed"] else "open"
+        lines.append(f"- [{status}] {todo['title']}")
+    return lines
+
+
+def experimental_report_b(todos):
+    result = {}
+    for todo in todos:
+        key = todo["title"].split(" ")[0]
+        result[key] = result.get(key, 0) + 1
+    return result
+
+
+def experimental_report_c(todos):
+    best = ""
+    for todo in todos:
+        if len(todo["title"]) > len(best):
+            best = todo["title"]
+    return best
+
+
+def experimental_report_d(todos):
+    out = []
+    for todo in todos:
+        out.append(len(todo["title"]))
+    total = 0
+    for value in out:
+        total += value
+    return total
